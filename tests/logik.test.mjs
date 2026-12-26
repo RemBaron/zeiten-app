@@ -8,8 +8,6 @@ test("Projektliste aus dem Büroprogramm", () => {
   assert.throws(() => L.projekteLesen("Name;Ort\nA;B"), /keine Projektliste/);
   assert.throws(() => L.projekteLesen("Projektnummer;Bezeichnung;Kunde\r\n"), /kein Projekt/);
   assert.throws(() => L.projekteLesen(""), /keine Projektliste/);
-  assert.equal(L.dekodieren(new Uint8Array([0x4d, 0xfc])), "Mü");
-  assert.equal(L.dekodieren(new TextEncoder().encode("Mü")), "Mü");
 });
 test("Arbeitszeit", () => {
   assert.equal(L.arbeitsminuten("07:00", "16:15", 45), 510);
@@ -28,13 +26,24 @@ test("Überschneidung", () => {
   assert.ok(!L.ueberschneidung(e, neu("11:00", "13:00", { datum: "2026-12-02" })));
   assert.ok(!L.ueberschneidung(e, neu("11:00", "13:00", { id: "a" })));
 });
-test("Datei fürs Büro", () => {
-  const t = L.zeitenCsv([{ id: "2", datum: "2026-12-02", nr: "007", von: "07:00", bis: "12:00", pause: 0, taetigkeit: "Rohre; DN 50", bemerkung: "a\nb" },
-    { id: "1", datum: "2026-12-01", nr: "007", von: "07:00", bis: "16:00", pause: 30, taetigkeit: "", bemerkung: "" }], "MM");
-  assert.equal(t, "\uFEFFKennung;Mitarbeiter;Datum;Projektnummer;Von;Bis;Pause;Stunden;Tätigkeit;Bemerkung\r\n"
-    + "1;MM;01.12.2026;007;07:00;16:00;30;8,50;;\r\n" + '2;MM;02.12.2026;007;07:00;12:00;0;5,00;"Rohre; DN 50";a b\r\n');
-  assert.equal(L.dateiname("Müller, Max", new Date(2026, 11, 26, 7, 5, 9)), "Zeiten_Müller-Max_2026-12-26_070509.csv");
+test("Link, Stand und Datum", () => {
+  const s = "AKfy_-" + "x".repeat(40), c = "0a".repeat(32);
+  assert.deepEqual(L.linkLesen(` https://x.de/app/#s=${s}&c=${c} `), { server: s, code: c });
+  for (const f of ["", "abc", `#s=${s}`, `#s=${s}&c=zz`, `#s=../${s}&c=${c}`]) assert.equal(L.linkLesen(f), null);
+  const jetzt = new Date("2026-12-26T10:00:00.000Z");
+  assert.equal(L.neuerStand("", jetzt), "2026-12-26T10:00:00.000Z");
+  assert.equal(L.neuerStand("2026-12-26T11:00:00.000Z", jetzt), "2026-12-26T11:00:00.001Z");
   assert.equal(L.heute(new Date(2026, 11, 26, 0, 30)), "2026-12-26");
+});
+test("Konflikte mit Abwesenheiten", () => {
+  const u = { id: "u", art: "Urlaub", datum: "2026-12-01", bisDatum: "2026-12-04" }, a = { id: "a", art: "Arbeit", datum: "2026-12-02", von: "07:00", bis: "12:00" };
+  assert.equal(L.konflikt([u], a), u); assert.equal(L.konflikt([a], u), a);
+  assert.ok(!L.konflikt([{ ...u, geloescht: true }], a)); assert.ok(!L.konflikt([u], { ...a, datum: "2026-12-05" }));
+  const halb = { id: "h", art: "Krank", datum: "2026-12-02", halb: true };
+  assert.ok(!L.konflikt([halb], a)); assert.ok(!L.konflikt([a], halb)); assert.equal(L.konflikt([u], halb), u);
+});
+test("Zum Senden", () => {
+  assert.equal(L.zumSenden({ id: "1", art: "Urlaub", datum: "2026-12-01", geloescht: true }).art, "Gelöscht");
 });
 test("Projektsuche", () => {
   const p = [{ nr: "1", bezeichnung: "Halle", kunde: "Süd" }, { nr: "2", bezeichnung: "Keller", kunde: "Süd" }];

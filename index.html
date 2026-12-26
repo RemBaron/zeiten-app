@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b5d1e">
 <title>Zeiten</title>
@@ -19,7 +19,13 @@
     <p id="hinweis-start" class="hinweis" hidden></p>
     <form id="formular" novalidate>
       <h2 id="form-titel">Zeit erfassen</h2>
-      <label>Datum<input type="date" id="datum" required></label>
+      <label>Art<select id="art"></select></label>
+      <div class="reihe zwei">
+        <label>Datum<input type="date" id="datum" required></label>
+        <label id="bis-datum-feld" hidden>Bis (leer = 1 Tag)<input type="date" id="bis-datum"></label>
+      </div>
+      <label id="halb-feld" class="haken" hidden><input type="checkbox" id="halb">Nur ein halber Tag</label>
+      <div id="arbeit">
       <div id="projekt-gewaehlt" class="gewaehlt" hidden><div id="projekt-text"></div>
         <button type="button" id="projekt-aendern">Ändern</button></div>
       <div id="projekt-suche-block">
@@ -34,6 +40,7 @@
       <p id="dauer" aria-live="polite"></p>
       <label>Tätigkeit<input type="text" id="taetigkeit" maxlength="120" list="taetigkeiten"></label>
       <datalist id="taetigkeiten"></datalist>
+      </div>
       <label>Bemerkung<input type="text" id="bemerkung" maxlength="300"></label>
       <button class="haupt" type="submit" id="speichern">Speichern</button>
       <button type="button" id="abbrechen" hidden>Abbrechen</button>
@@ -41,22 +48,21 @@
   </section>
   <section id="s-eintraege" hidden>
     <h2>Noch nicht gesendet</h2>
-    <ul id="offen" class="liste"></ul>
     <button class="haupt" id="senden">Ans Büro senden</button>
-    <p class="klein">Es öffnet sich „Teilen“. Dort Google Drive und deinen Ordner wählen.</p>
+    <ul id="offen" class="liste"></ul>
     <h2>Gesendet</h2>
+    <p class="klein">Auch Gesendetes kannst du noch ändern oder löschen. Danach bitte noch einmal senden.</p>
     <ul id="gesendet" class="liste"></ul>
   </section>
   <section id="s-einstellungen" hidden>
-    <h2>Projektliste</h2>
+    <h2>Verbindung zum Büro</h2>
+    <p id="verbindung"></p>
     <p id="listenstand"></p>
-    <label class="knopf haupt" for="datei">Projektliste laden</label>
-    <input type="file" id="datei" class="versteckt">
-    <p class="klein">In der Dateiauswahl links oben über das Menü „Drive“ öffnen und „Projektliste.csv“ antippen. Dafür braucht
-      das Handy Internet, danach geht alles offline.</p>
-    <h2>Wer bist du?</h2>
-    <label>Kürzel oder Name wie im Büroprogramm<input type="text" id="mitarbeiter" maxlength="60" autocomplete="off"></label>
-    <button id="mitarbeiter-speichern">Übernehmen</button>
+    <button class="haupt" id="aktualisieren">Projekte aktualisieren</button>
+    <label>Persönlicher Link aus dem Büro<input type="text" id="link" autocomplete="off" autocapitalize="off" spellcheck="false"
+      placeholder="Link hier einfügen"></label>
+    <button id="verbinden">Verbinden</button>
+    <p class="klein">Meist reicht es, den Link aus der Nachricht anzutippen. Gib ihn niemandem weiter, er gilt nur für dich.</p>
     <h2>Über diese App</h2>
     <p class="klein" id="technik"></p>
     <p class="klein">Alle Einträge liegen nur auf diesem Handy, bis du sie sendest. Wer in Chrome die Websitedaten löscht, löscht

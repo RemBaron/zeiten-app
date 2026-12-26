@@ -29,17 +29,11 @@ export function projekteLesen(text) {
   const [kopf, ...rest] = csvLesen(text);
   const spalte = (name) => (kopf || []).findIndex((s) => s.trim().toLowerCase() === name);
   const nr = spalte("projektnummer"), bez = spalte("bezeichnung"), kunde = spalte("kunde");
-  if (nr < 0 || bez < 0) throw new Error("Das ist keine Projektliste. Bitte die Datei „Projektliste.csv“ wählen.");
+  if (nr < 0 || bez < 0) throw new Error("Das ist keine Projektliste. Bitte im Büro melden.");
   const wert = (z, i) => (i < 0 ? "" : (z[i] || "").trim());
   const liste = rest.map((z) => ({ nr: wert(z, nr), bezeichnung: wert(z, bez), kunde: wert(z, kunde) })).filter((p) => p.nr);
-  if (!liste.length) throw new Error("In der Datei steht kein Projekt.");
+  if (!liste.length) throw new Error("In der Projektliste steht kein Projekt.");
   return liste;
-}
-
-/** Bytes der Datei -> Text. UTF-8, ersatzweise Windows-1252 (falls die Liste in Excel neu gespeichert wurde). */
-export function dekodieren(bytes) {
-  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
-  catch { return new TextDecoder("windows-1252").decode(bytes); }
 }
 
 const minuten = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
@@ -73,26 +67,37 @@ export function heute(d = new Date()) {   // Ortszeit, nicht toISOString() (das 
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
 }
 
-export const SPALTEN = ["Kennung", "Mitarbeiter", "Datum", "Projektnummer", "Von", "Bis", "Pause", "Stunden", "Tätigkeit",
-  "Bemerkung"];
+export const ARTEN = ["Arbeit", "Urlaub", "Krank", "Kind krank", "Fortbildung", "Freigestellt"];
 
-/** Datei für „Stundenzettel importieren“ im Büroprogramm. */
-export function zeitenCsv(eintraege, mitarbeiter) {
-  const feld = (w) => {
-    const t = String(w ?? "").replace(/\s+/g, " ").trim();
-    return /[;"]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t;
-  };
-  const sortiert = [...eintraege].sort((a, b) => (a.datum + a.von).localeCompare(b.datum + b.von));
-  const zeilen = sortiert.map((e) => [e.id, mitarbeiter, datumDe(e.datum), e.nr, e.von, e.bis, e.pause || 0,
-    stundenText(arbeitsminuten(e.von, e.bis, e.pause)), e.taetigkeit, e.bemerkung].map(feld).join(";"));
-  return "\uFEFF" + [SPALTEN.join(";"), ...zeilen].join("\r\n") + "\r\n";
+/** Persönlicher Link (…#s=<Kennung der Annahmestelle>&c=<Code>) -> {server, code} oder null. */
+export function linkLesen(text) {
+  const teile = new URLSearchParams(String(text).trim().split("#")[1] || "");
+  const server = teile.get("s") || "", code = teile.get("c") || "";
+  return /^[\w-]{20,200}$/.test(server) && /^[0-9a-f]{64}$/.test(code) ? { server, code } : null;
+}
+/** Immer Google Apps Script; der Link kann keine andere Adresse vorgeben. */
+export const adresse = (server) => `https://script.google.com/macros/s/${server}/exec`;
+
+/** Neuer Änderungszeitpunkt, immer später als der vorige (auch wenn die Uhr am Handy zurückgestellt wurde). */
+export function neuerStand(alt = "", jetzt = new Date()) {
+  const s = jetzt.toISOString();
+  return s > alt ? s : new Date(Date.parse(alt) + 1).toISOString();
 }
 
-/** Eindeutiger Dateiname je Mitarbeiter und Sendung: Zwei Handys schreiben nie dieselbe Datei. */
-export function dateiname(mitarbeiter, zeit = new Date()) {
-  const z = (n) => String(n).padStart(2, "0");
-  const wer = mitarbeiter.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "unbekannt";
-  return `Zeiten_${wer}_${heute(zeit)}_${z(zeit.getHours())}${z(zeit.getMinutes())}${z(zeit.getSeconds())}.csv`;
+/** Eintrag, wie ihn die Annahmestelle erwartet. */
+export const zumSenden = (e) => ({ id: e.id, stand: e.stand, art: e.geloescht ? "Gelöscht" : e.art, datum: e.datum,
+  bisDatum: e.bisDatum || "", nr: e.geloescht ? "" : e.nr || "", von: e.von || "", bis: e.bis || "", pause: e.pause || 0, halb: !!e.halb,
+  taetigkeit: e.taetigkeit || "", bemerkung: e.bemerkung || "" });
+
+/** Anderer Eintrag am selben Tag, der nicht dazu passt: Arbeitszeiten überschneiden sich, oder eine Abwesenheit ist im Spiel. */
+export function konflikt(eintraege, neu) {
+  const da = eintraege.filter((e) => e.id !== neu.id && !e.geloescht);
+  if (neu.art === "Arbeit") {
+    return ueberschneidung(da.filter((e) => e.art === "Arbeit"), neu)
+      || da.find((e) => e.art !== "Arbeit" && !e.halb && e.datum <= neu.datum && neu.datum <= (e.bisDatum || e.datum));
+  }
+  const ende = neu.bisDatum || neu.datum;
+  return da.find((e) => (e.art !== "Arbeit" || !neu.halb) && e.datum <= ende && neu.datum <= (e.bisDatum || e.datum));
 }
 
 /** Suche über Nummer, Bezeichnung und Kunde; zuletzt benutzte Projekte zuerst. */

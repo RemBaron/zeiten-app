@@ -1,6 +1,6 @@
 // Alles für den Offline-Betrieb vorhalten. Bei jeder Änderung an der App STAND erhöhen.
 const VORNE = "zeiten-app-";   // nur eigene Zwischenspeicher anfassen, die Adresse teilen sich mehrere Apps
-const STAND = VORNE + "2";
+const STAND = VORNE + "3";
 const DATEIEN = ["./", "index.html", "style.css", "app.js", "logik.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => e.waitUntil(
