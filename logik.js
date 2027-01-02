@@ -60,6 +60,43 @@ export function ueberschneidung(eintraege, neu) {
   });
 }
 
+/** Eingabe wie „7“, „715“, „7:15“ oder „7.15“ -> "07:15"; "" bei leerer Eingabe. Wirft bei unmöglichen Zeiten. */
+export function uhrzeit(text) {
+  const t = String(text).trim();
+  if (!t) return "";
+  const m = /^(\d{1,2})(?:[:.,](\d{1,2}))?$/.exec(t) || /^(\d{1,2})(\d\d)$/.exec(t);
+  const h = m ? Number(m[1]) : 99, min = m ? Number(m[2] || 0) : 0;
+  if (h > 24 || min > 59 || (h === 24 && min)) throw new Error("Das ist keine Uhrzeit. Beispiel: 7:15");
+  return `${String(h % 24).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+}
+/** Auf die nächste Viertelstunde runden (Regel wie im Programm). Ein Beginn bleibt am selben Tag, ein Ende kann 00:00 werden. */
+export function viertel(hhmm, ende = false) {
+  if (!hhmm) return "";
+  let m = Math.floor((minuten(hhmm) + 7) / 15) * 15;
+  if (m >= 1440) m = ende ? 0 : 1425;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** Monate "JJJJ-MM", die ein Eintrag berührt. */
+export function monateVon(e) {
+  const erg = [], ende = (e.bisDatum || e.datum).slice(0, 7);
+  for (let m = e.datum.slice(0, 7); m <= ende && erg.length < 24; m = monatPlus(m, 1)) erg.push(m);
+  return erg;
+}
+export function monatPlus(monat, n) {
+  const d = new Date(Date.UTC(Number(monat.slice(0, 4)), Number(monat.slice(5)) - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+export const monatText = (monat) => new Date(`${monat}-15T12:00`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+/** Erster Monat des Eintrags, der abgeschlossen ist oder für den schon ein Monatsplan vorliegt (dann gilt der Stand im Büro). */
+export const gesperrt = (monate, e) => monateVon(e).find((m) => monate[m]?.abgeschlossen || monate[m]?.plan) || "";
+/** Ist die Unterschrift mehr als ein Punkt oder ein kurzer Strich? (Regel wie im Google-Skript, etwas strenger) */
+export function genug(striche) {
+  let weg = 0;
+  for (const s of striche) for (let i = 1; i < s.length; i++) weg += Math.abs(s[i][0] - s[i - 1][0]) + Math.abs(s[i][1] - s[i - 1][1]);
+  return weg >= 200;
+}
+
 export const stundenText = (min) => (Math.round((min / 60) * 100) / 100).toFixed(2).replace(".", ",");
 export const datumDe = (iso) => iso.split("-").reverse().join(".");
 export function heute(d = new Date()) {   // Ortszeit, nicht toISOString() (das wäre UTC)

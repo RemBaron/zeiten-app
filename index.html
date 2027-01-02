@@ -33,8 +33,8 @@
         <ul id="projekt-treffer"></ul>
       </div>
       <div class="reihe">
-        <label>Beginn<input type="time" id="von" required></label>
-        <label>Ende<input type="time" id="bis" required></label>
+        <label>Beginn<input type="text" id="von" readonly inputmode="none" placeholder="--:--" aria-haspopup="dialog"></label>
+        <label>Ende<input type="text" id="bis" readonly inputmode="none" placeholder="--:--" aria-haspopup="dialog"></label>
         <label>Pause (Min)<input type="number" id="pause" inputmode="numeric" min="0" max="600" step="5"></label>
       </div>
       <p id="dauer" aria-live="polite"></p>
@@ -54,6 +54,29 @@
     <p class="klein">Auch Gesendetes kannst du noch ändern oder löschen. Danach bitte noch einmal senden.</p>
     <ul id="gesendet" class="liste"></ul>
   </section>
+  <section id="s-monat" hidden>
+    <div class="monatswahl"><button type="button" id="monat-zurueck" aria-label="Voriger Monat">‹</button>
+      <h2 id="monat-titel"></h2><button type="button" id="monat-vor" aria-label="Nächster Monat">›</button></div>
+    <p id="monat-stand" class="hinweis"></p>
+    <button class="haupt" id="abschliessen" hidden>Monat abschließen</button>
+    <button id="abschluss-zurueck" hidden>Abschluss zurücknehmen</button>
+    <div id="plan" hidden>
+      <dl id="plan-konto"></dl>
+      <p id="plan-hinweise" class="klein"></p>
+      <ul id="plan-tage"></ul>
+      <h2>Monatssummen</h2><dl id="plan-summen" class="summen"></dl>
+      <h2 id="plan-jahr-titel"></h2><dl id="plan-jahr" class="summen"></dl>
+    </div>
+    <div id="unterschrift" hidden>
+      <h2>Unterschrift</h2>
+      <p class="klein">Bitte mit dem Finger in das Feld unterschreiben.</p>
+      <canvas id="feld" role="img" aria-label="Feld für die Unterschrift"></canvas>
+      <button type="button" id="feld-leeren">Noch einmal</button>
+      <button class="haupt" id="unterschreiben">Unterschreiben und senden</button>
+    </div>
+    <button id="pdf" hidden>Monatsplan als PDF speichern</button>
+    <div id="eigene"><h2>Deine Einträge</h2><p id="eigene-summe" class="klein"></p><ul id="eigene-liste"></ul></div>
+  </section>
   <section id="s-einstellungen" hidden>
     <h2>Verbindung zum Büro</h2>
     <p id="verbindung"></p>
@@ -71,9 +94,17 @@
 </main>
 <nav>
   <button data-ziel="erfassen">Erfassen</button>
-  <button data-ziel="eintraege">Einträge<span id="zaehler" hidden></span></button>
+  <button data-ziel="eintraege">Einträge<span id="zaehler" class="zahl" hidden></span></button>
+  <button data-ziel="monat">Monat<span id="monat-neu" class="zahl" hidden>!</span></button>
   <button data-ziel="einstellungen">Einstellungen</button>
 </nav>
+<dialog id="uhr" tabindex="-1" autofocus aria-labelledby="uhr-titel">
+  <h2 id="uhr-titel"></h2>
+  <input type="text" id="uhr-text" inputmode="decimal" autocomplete="off" maxlength="5" aria-label="Uhrzeit eintippen">
+  <div id="blatt"></div>
+  <div id="viertel"></div>
+  <div class="knoepfe"><button type="button" id="uhr-weg">Abbrechen</button><button type="button" id="uhr-fertig" class="haupt">Fertig</button></div>
+</dialog>
 <div id="meldung" role="status" hidden></div>
 </body>
 </html>

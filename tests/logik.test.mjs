@@ -50,3 +50,18 @@ test("Projektsuche", () => {
   assert.deepEqual(L.projekteSuchen(p, "süd kell").map((x) => x.nr), ["2"]);
   assert.deepEqual(L.projekteSuchen(p, "", ["2"]).map((x) => x.nr), ["2", "1"]);
 });
+test("Uhrzeit eintippen und auf Viertelstunden runden", () => {
+  for (const [ein, aus] of [["7", "07:00"], ["715", "07:15"], ["1630", "16:30"], ["7:5", "07:05"], ["7.30", "07:30"], [" 24:00 ", "00:00"], ["", ""]]) assert.equal(L.uhrzeit(ein), aus);
+  for (const f of ["25", "7:60", "abc", "24:15", "7:", "12345"]) assert.throws(() => L.uhrzeit(f), /keine Uhrzeit/);
+  for (const [ein, aus, ende] of [["07:07", "07:00"], ["07:08", "07:15"], ["07:53", "08:00"], ["23:55", "23:45"], ["23:55", "00:00", true], ["", ""]]) assert.equal(L.viertel(ein, ende), aus);
+});
+test("Monate und Sperre", () => {
+  assert.equal(L.monatPlus("2026-12", 1), "2027-01"); assert.equal(L.monatPlus("2027-01", -1), "2026-12");
+  const u = { datum: "2026-12-21", bisDatum: "2027-01-08" };
+  assert.deepEqual(L.monateVon(u), ["2026-12", "2027-01"]); assert.deepEqual(L.monateVon({ datum: "2026-12-31" }), ["2026-12"]);
+  assert.equal(L.gesperrt({ "2027-01": { abgeschlossen: "31.01.2027" } }, u), "2027-01"); assert.equal(L.gesperrt({ "2027-01": { abgeschlossen: "" } }, u), "");
+  assert.equal(L.gesperrt({ "2026-12": { plan: {} } }, u), "2026-12"); assert.equal(L.monatText("2026-12"), "Dezember 2026");
+});
+test("Unterschrift ist mehr als ein Punkt", () => {
+  assert.ok(!L.genug([])); assert.ok(!L.genug([[[1, 1]], [[500, 2]]])); assert.ok(L.genug([[[100, 100], [300, 50], [500, 200]]]));
+});

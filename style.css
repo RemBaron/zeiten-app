@@ -19,6 +19,36 @@ input, select { display: block; width: 100%; min-width: 0; min-height: 50px; mar
 .haken input { width: 26px; min-height: 26px; margin: 0; accent-color: var(--gruen); }
 .liste .weg { text-decoration: line-through; }
 .reihe input { padding: 8px 6px; }
+#von, #bis { text-align: center; font-size: 19px; cursor: pointer; }
+dialog { width: min(340px, calc(100vw - 24px)); padding: 16px; border: 0; border-radius: 16px; color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog h2 { margin: 0 0 8px; text-align: center; }
+#uhr-text { width: 130px; margin: 0 auto 12px; text-align: center; font-size: 26px; font-weight: 700; color: var(--gruen); }
+#blatt { position: relative; width: 272px; height: 272px; margin: 0 auto 12px; border-radius: 50%; background: #f0f4f0; }
+#blatt button { position: absolute; width: 44px; height: 44px; min-height: 0; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--text); font-size: 18px; }
+#blatt button.innen { color: var(--leise); font-size: 14px; width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+#blatt button[aria-pressed=true], #viertel button[aria-pressed=true] { background: var(--gruen); color: #fff; font-weight: 700; }
+#viertel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#viertel button { padding: 10px 2px; font-size: 18px; }
+dialog .knoepfe .haupt { margin: 0; } dialog .knoepfe button { flex: 1; }
+.monatswahl { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.monatswahl h2 { margin: 0; } .monatswahl button { min-width: 56px; font-size: 24px; line-height: 1; }
+#monat-stand { margin-bottom: 12px; white-space: pre-line; }
+#monat-stand.gut { background: var(--hell); border-color: var(--gruen); }
+dl { margin: 0; } dd { margin: 0; }
+#plan-konto { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+#plan-konto div { padding: 8px 10px; background: var(--hell); border-radius: 10px; }
+#plan-konto dt { color: var(--leise); font-size: 14px; } #plan-konto dd { font-weight: 700; }
+.summen div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--rand); }
+.summen dd { text-align: right; font-weight: 600; }
+#plan-tage li, #eigene-liste li { display: grid; grid-template-columns: 84px 1fr auto; gap: 2px 8px; padding: 7px 8px; background: #fff; border-bottom: 1px solid var(--rand); font-size: 15px; }
+#plan-tage li.we { background: #e4e8e4; color: var(--leise); } #plan-tage li.ft { background: #fff4d6; }
+#plan-tage li.woche { background: var(--hell); font-weight: 700; }
+#plan-tage .was, #eigene-liste .was { grid-column: 2 / 4; color: var(--leise); overflow-wrap: anywhere; } #plan-tage .woche .was { color: inherit; grid-column: 1 / 3; grid-row: 1; }
+#feld { display: block; width: 100%; aspect-ratio: 5 / 2; background: #fff; border: 2px dashed var(--gruen); border-radius: 10px; touch-action: none; cursor: crosshair; }
+#feld-leeren { margin: 8px 0; }
+#pdf { display: block; width: 100%; margin: 12px 0; }
 button { font: inherit; min-height: 48px; padding: 10px 16px; border: 1px solid var(--rand); border-radius: 10px;
   background: #fff; color: var(--gruen); cursor: pointer; }
 .haupt { display: block; width: 100%; margin: 6px 0 12px; background: var(--gruen); border-color: var(--gruen); color: #fff;
@@ -40,9 +70,9 @@ summary { min-height: 32px; cursor: pointer; }
 .hinweis { margin: 16px 0 0; padding: 12px; background: #fff4d6; border: 1px solid #e2c36b; border-radius: 10px; }
 nav { position: fixed; inset: auto 0 0; z-index: 2; display: flex; background: #fff; border-top: 1px solid var(--rand);
   padding-bottom: env(safe-area-inset-bottom); }
-nav button { flex: 1; min-height: 60px; padding: 6px 2px; border: 0; border-radius: 0; color: var(--leise); font-size: 15px; }
+nav button { flex: 1 1 auto; min-height: 60px; padding: 6px 2px; border: 0; border-radius: 0; color: var(--leise); font-size: 14px; }
 nav button[aria-current] { color: var(--gruen); font-weight: 700; box-shadow: inset 0 3px var(--gruen); }
-#zaehler { display: inline-block; min-width: 22px; margin-left: 6px; padding: 0 6px; border-radius: 11px; background: var(--gruen);
+.zahl { display: inline-block; min-width: 22px; margin-left: 6px; padding: 0 6px; border-radius: 11px; background: var(--gruen);
   color: #fff; font-size: 14px; }
 #meldung { position: fixed; inset: auto 16px calc(76px + env(safe-area-inset-bottom)); z-index: 3; max-width: 588px; margin: 0 auto;
   padding: 14px 16px; border-radius: 10px; background: #1f2b22; color: #fff; }
